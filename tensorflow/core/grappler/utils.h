@@ -25,13 +25,6 @@ limitations under the License.
 namespace tensorflow {
 namespace grappler {
 
-// Get the number of available GPUs whose number of multiprocessors is no less
-// than 8.
-int GetNumAvailableGPUs();
-
-// Get the number of logical CPU cores (aka hyperthreads) available.
-int GetNumAvailableLogicalCPUCores();
-
 // Return the node name corresponding to 'name' if name is valid, or the empty
 // string otherwise.
 string NodeName(const string& name);
