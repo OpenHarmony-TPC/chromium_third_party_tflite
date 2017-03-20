@@ -19,14 +19,11 @@ from __future__ import division
 from __future__ import print_function
 
 # pylint: disable=unused-import,line-too-long
-from tensorflow.python.estimator import export
-from tensorflow.python.estimator import inputs
-
 from tensorflow.python.estimator.estimator import Estimator
-
+from tensorflow.python.estimator.export import export_lib as export
+from tensorflow.python.estimator.inputs import inputs
 from tensorflow.python.estimator.model_fn import EstimatorSpec
 from tensorflow.python.estimator.model_fn import ModeKeys
-
 from tensorflow.python.estimator.run_config import RunConfig
 
 from tensorflow.python.util.all_util import remove_undocumented
