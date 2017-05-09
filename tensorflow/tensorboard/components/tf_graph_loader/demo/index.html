@@ -23,13 +23,16 @@ limitations under the License.
   <template>
     <dom-module id="tf-graph-loader-demo">
       <template>
-         <tf-graph-loader
+        <tf-graph-loader
             id="loader"
             datasets="[[_datasets]]"
             selected-dataset="[[_selectedDataset]]"
-            progress="{{_progress}}"></tf-graph-loader>
+            progress="{{_progress}}">
+        </tf-graph-loader>
       </template>
       <script>
+        "use strict";
+
         Polymer({
           is: "tf-graph-loader-demo",
           properties: {
