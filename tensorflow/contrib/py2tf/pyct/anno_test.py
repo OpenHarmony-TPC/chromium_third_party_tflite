@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 # Copyright 2017 The TensorFlow Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,7 +12,31 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+"""Tests for anno module."""
 
-CMAKE_URL="https://cmake.org/files/v3.7/cmake-3.7.2-Linux-x86_64.tar.gz"
+from __future__ import absolute_import
+from __future__ import division
+from __future__ import print_function
 
-wget -O - "${CMAKE_URL}" | tar xzf - -C /usr/local --strip-components=1
+import ast
+
+from tensorflow.contrib.py2tf.pyct import anno
+from tensorflow.python.platform import test
+
+
+class AnnoTest(test.TestCase):
+
+  def test_basic(self):
+    node = ast.Name()
+
+    self.assertFalse(anno.hasanno(node, 'foo'))
+    with self.assertRaises(AttributeError):
+      anno.getanno(node, 'foo')
+
+    anno.setanno(node, 'foo', 3)
+    self.assertTrue(anno.hasanno(node, 'foo'))
+    self.assertEqual(3, anno.getanno(node, 'foo'))
+
+
+if __name__ == '__main__':
+  test.main()
