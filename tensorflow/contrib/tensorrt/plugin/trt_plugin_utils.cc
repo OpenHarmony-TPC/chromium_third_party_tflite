@@ -22,8 +22,8 @@ limitations under the License.
 namespace tensorflow {
 namespace tensorrt {
 
-std::string ExtractOpName(const void* serial_data, size_t serial_length,
-                          size_t* incremental) {
+string ExtractOpName(const void* serial_data, size_t serial_length,
+                     size_t* incremental) {
   size_t op_name_char_count = *static_cast<const size_t*>(serial_data);
   *incremental = sizeof(size_t) + op_name_char_count;
 

@@ -18,6 +18,7 @@ limitations under the License.
 
 #include <functional>
 #include "tensorflow/contrib/tensorrt/plugin/trt_plugin.h"
+#include "tensorflow/core/platform/types.h"
 
 #if GOOGLE_CUDA
 #if GOOGLE_TENSORRT
@@ -32,8 +33,8 @@ typedef std::function<PluginTensorRT*(const void*, size_t)>
 typedef std::function<PluginTensorRT*(void)> PluginConstructFunc;
 
 // TODO(jie): work on error handling here
-std::string ExtractOpName(const void* serial_data, size_t serial_length,
-                          size_t* incremental);
+string ExtractOpName(const void* serial_data, size_t serial_length,
+                     size_t* incremental);
 
 }  // namespace tensorrt
 }  // namespace tensorflow
