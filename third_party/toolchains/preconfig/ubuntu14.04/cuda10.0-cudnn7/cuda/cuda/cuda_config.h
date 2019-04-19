@@ -16,9 +16,10 @@ limitations under the License.
 #ifndef CUDA_CUDA_CONFIG_H_
 #define CUDA_CUDA_CONFIG_H_
 
-#define TF_CUDA_CAPABILITIES CudaVersion("3.0")
+#define TF_CUDA_CAPABILITIES CudaVersion("3.0"), CudaVersion("6.0")
 
 #define TF_CUDA_VERSION "10.0"
+#define TF_CUDA_LIB_VERSION "10.0"
 #define TF_CUDNN_VERSION "7"
 
 #define TF_CUDA_TOOLKIT_PATH "/usr/local/cuda-10.0"
