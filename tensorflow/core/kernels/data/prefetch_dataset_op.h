@@ -24,6 +24,8 @@ namespace data {
 
 class PrefetchDatasetOp : public UnaryDatasetOpKernel {
  public:
+  static constexpr char kDatasetType[] = "Prefetch";
+
   explicit PrefetchDatasetOp(OpKernelConstruction* ctx)
       : UnaryDatasetOpKernel(ctx) {
     if (ctx->HasAttr("slack_period")) {
