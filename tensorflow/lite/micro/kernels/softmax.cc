@@ -238,7 +238,7 @@ TfLiteStatus SoftmaxEval(TfLiteContext* context, TfLiteNode* node) {
         return kTfLiteOk;
       }
       TF_LITE_KERNEL_LOG(context,
-                         "Only 2D and 4D tensors supported currently, got %dD.",
+                         "Only 1D, 2D and 4D tensors supported currently, got %dD.",
                          NumDimensions(input));
       return kTfLiteError;
     }
