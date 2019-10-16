@@ -30,8 +30,8 @@ include "mlir/IR/OpBase.td"
 
 def ShapeInferenceOpInterface : OpInterface<"ShapeInference"> {
   let methods = [
-    InterfaceMethod<"Infer output shape for the current operation.",
-                    "void", "inferShapes", (ins), [{}]>
+    InterfaceMethod<"Infer and set the output shape for the current operation.",
+                    "void", "inferShapes">
   ];
 }
 
