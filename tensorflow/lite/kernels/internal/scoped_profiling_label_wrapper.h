@@ -15,39 +15,23 @@ limitations under the License.
 #ifndef TENSORFLOW_LITE_KERNELS_INTERNAL_SCOPED_PROFILING_LABEL_WRAPPER_H_
 #define TENSORFLOW_LITE_KERNELS_INTERNAL_SCOPED_PROFILING_LABEL_WRAPPER_H_
 
-// We are using TF_LITE_STATIC_MEMORY to inform if we are building for micro or
-// not.  This is set for all micro builds (host and target) via the Makefile but
-// not so for a bazel build.
-//
-// TODO(b/142948705): Ideally we would have a micro-specific bazel build too.
-//
-// We need to additionally check for ARDUINO because library specific defines
-// are not supported by the Aruino IDE. See b/145161069 for more details.
-
-#if defined(TF_LITE_STATIC_MEMORY) || defined(ARDUINO)
-
 namespace tflite {
+
+// This class uses the PIMPL pattern to enable a stub implementation for micro
+// platforms and a full gemlowp implementation otherwise.
 class ScopedProfilingLabelWrapper {
  public:
-  explicit ScopedProfilingLabelWrapper(const char* label) {}
-};
-}  // namespace tflite
+  explicit ScopedProfilingLabelWrapper(const char* label);
 
-#else
-
-#include "profiling/instrumentation.h"
-
-namespace tflite {
-class ScopedProfilingLabelWrapper {
- public:
-  explicit ScopedProfilingLabelWrapper(const char* label)
-      : scoped_profiling_label_(label) {}
+  ~ScopedProfilingLabelWrapper();
 
  private:
-  gemmlowp::ScopedProfilingLabel scoped_profiling_label_;
+  class ScopedProfilingLabelImpl;
+  // Using a raw pointer instead of unique_ptr because we need to also build for
+  // embedded platforms.
+  ScopedProfilingLabelImpl* impl_;
 };
-}  // namespace tflite
 
-#endif
+}  // namespace tflite
 
 #endif  // TENSORFLOW_LITE_KERNELS_INTERNAL_SCOPED_PROFILING_LABEL_WRAPPER_H_
