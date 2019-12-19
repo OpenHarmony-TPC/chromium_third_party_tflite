@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ==============================================================================*/
-#include "mli_api.h"
+
 #include "tensorflow/lite/kernels/internal/reference/conv.h"
 
 #include "tensorflow/lite/c/builtin_op_data.h"
@@ -24,6 +24,8 @@ limitations under the License.
 #include "tensorflow/lite/kernels/kernel_util.h"
 #include "tensorflow/lite/kernels/padding.h"
 #include "tensorflow/lite/micro/mli_tf_utils.h"
+
+#include "mli_api.h"
 
 namespace tflite {
 namespace ops {
@@ -125,47 +127,6 @@ void EvalQuantized(TfLiteContext* context, TfLiteNode* node,
   const int32_t filter_offset = -filter->params.zero_point;
   const int32_t output_offset = output->params.zero_point;
 
-  // MLI optimized version only supports int8 dataype and dilation factor of 1
-  if ((input->type == kTfLiteInt8) &&
-      (params->dilation_width_factor == 1) && (params->dilation_height_factor == 1)){
-    mli_tensor mli_in = {0};
-    mli_tensor mli_weights = {0};
-    mli_tensor mli_bias = {0};
-    mli_tensor mli_out = {0};
-    mli_conv2d_cfg cfg;
-
-    TfLiteTensor2mli_tensor<int8_t>(input, &mli_in);
-    TfLiteTensor2mli_tensor<int8_t>(filter, &mli_weights);
-    TfLiteTensor2mli_tensor<int32_t>(bias, &mli_bias);
-    TfLiteTensor2mli_tensor<int8_t>(output, &mli_out);
-
-    if (params->activation == kTfLiteActRelu) {
-      cfg.relu.type = MLI_RELU_GEN;
-    } else if (params->activation == kTfLiteActRelu6) {
-      cfg.relu.type = MLI_RELU_6;
-    } else if (params->activation == kTfLiteActRelu1) {
-      cfg.relu.type = MLI_RELU_1;
-    } else {
-      cfg.relu.type = MLI_RELU_NONE;
-    }
-
-    cfg.stride_width = params->stride_width;
-    cfg.stride_height = params->stride_height;
-    if (params->padding == kTfLitePaddingValid) {
-      cfg.padding_left = 0;
-      cfg.padding_right = 0;
-      cfg.padding_top = 0;
-      cfg.padding_bottom = 0;
-    } else {
-      cfg.padding_left = data->padding.width;
-      cfg.padding_right = data->padding.width;
-      cfg.padding_top = data->padding.height;
-      cfg.padding_bottom = data->padding.height;
-    }
-
-    mli_krn_conv2d_hwc_fx8(&mli_in, &mli_weights, &mli_bias, &cfg, &mli_out);
-  } else
-  {
   ConvParams op_params;
   op_params.padding_type = RuntimePaddingType(params->padding);
   op_params.padding_values.width = data->padding.width;
@@ -187,7 +148,6 @@ void EvalQuantized(TfLiteContext* context, TfLiteNode* node,
                       GetTensorData<int32_t>(bias), GetTensorShape(output),
                       GetTensorData<uint8_t>(output), GetTensorShape(im2col),
                       GetTensorData<uint8_t>(im2col), nullptr);
-  }
 }
 
 void EvalQuantizedPerChannel(TfLiteContext* context, TfLiteNode* node,
@@ -196,23 +156,88 @@ void EvalQuantizedPerChannel(TfLiteContext* context, TfLiteNode* node,
                              const TfLiteTensor* filter,
                              const TfLiteTensor* bias, TfLiteTensor* output,
                              TfLiteTensor* im2col) {
-  ConvParams op_params;
-  op_params.input_offset = -input->params.zero_point;
-  op_params.output_offset = output->params.zero_point;
-  op_params.stride_height = params->stride_height;
-  op_params.stride_width = params->stride_width;
-  op_params.dilation_height_factor = params->dilation_height_factor;
-  op_params.dilation_width_factor = params->dilation_width_factor;
-  op_params.padding_values.height = data->padding.height;
-  op_params.padding_values.width = data->padding.width;
+  // Run Conv MLI kernel
+  // MLI optimized version only supports int8 dataype and dilation factor of 1
+  if ((input->type == kTfLiteInt8) && (params->dilation_width_factor == 1) &&
+      (params->dilation_height_factor == 1)) {
+    mli_tensor mli_in = {0};
+    mli_tensor mli_weights = {0};
+    mli_tensor mli_bias = {0};
+    mli_tensor mli_out = {0};
+    mli_conv2d_cfg cfg = {};
 
-  reference_integer_ops::ConvPerChannel(
-      op_params, data->per_channel_output_multiplier,
-      data->per_channel_output_shift, GetTensorShape(input),
-      GetTensorData<int8>(input), GetTensorShape(filter),
-      GetTensorData<int8>(filter), GetTensorShape(bias),
-      GetTensorData<int32>(bias), GetTensorShape(output),
-      GetTensorData<int8>(output));
+    // reuse space allocated for OpData parameters
+    mli_weights.el_params.asym.scale.pi16 = (int16_t*)data->per_channel_output_multiplier;
+    mli_bias.el_params.asym.scale.pi16 = (int16_t*)data->per_channel_output_shift;
+
+    int16_t filter_zero_point = 0;
+    int16_t bias_zero_point = 0;
+    mli_weights.el_params.asym.zero_point.pi16 = &filter_zero_point;
+    mli_bias.el_params.asym.zero_point.pi16 = &bias_zero_point;
+
+    ConvertToMliTensor<int8_t>(input, &mli_in);
+    ConvertToMliTensorPerChannel<int8_t>(filter, &mli_weights);
+    ConvertToMliTensorPerChannel<int32_t>(bias, &mli_bias);
+    ConvertToMliTensor<int8_t>(output, &mli_out);
+
+    if (params->activation == kTfLiteActRelu) {
+      cfg.relu.type = MLI_RELU_GEN;
+    } else if (params->activation == kTfLiteActRelu6) {
+      cfg.relu.type = MLI_RELU_6;
+    } else if (params->activation == kTfLiteActRelu1) {
+      cfg.relu.type = MLI_RELU_1;
+    } else {
+      cfg.relu.type = MLI_RELU_NONE;
+    }
+
+    cfg.stride_width = params->stride_width;
+    cfg.stride_height = params->stride_height;
+    if (params->padding == kTfLitePaddingValid) {
+      cfg.padding_left = 0;
+      cfg.padding_right = 0;
+      cfg.padding_top = 0;
+      cfg.padding_bottom = 0;
+    } else {
+      cfg.padding_left = data->padding.width;
+      cfg.padding_right = data->padding.width + data->padding.width_offset;
+      cfg.padding_top = data->padding.height;
+      cfg.padding_bottom = data->padding.height + data->padding.height_offset;
+    }
+
+    mli_point_to_subtsr_cfg substr_cfg_in = {{0, 0}, 2, static_cast<uint8_t>(mli_in.shape[1])};
+    mli_point_to_subtsr_cfg substr_cfg_out = {{0, 0}, 2, static_cast<uint8_t>(mli_out.shape[1])};
+    mli_tensor sub_mli_in = {0};
+    mli_tensor sub_mli_out = {0};
+
+    const int batches = MatchingDim(GetTensorShape(input), 0, GetTensorShape(output), 0);
+
+    for (int i = 0; i < batches; i++) {
+      substr_cfg_in.start_coord[0] = i;
+      substr_cfg_out.start_coord[0] = i;
+      mli_hlp_point_to_subtensor(&mli_in, &substr_cfg_in, &sub_mli_in);
+      mli_hlp_point_to_subtensor(&mli_out, &substr_cfg_out, &sub_mli_out);
+
+      mli_krn_conv2d_hwc_sa8_sa8_sa32(&sub_mli_in, &mli_weights, &mli_bias, &cfg, &sub_mli_out);
+    }
+  } else {
+    ConvParams op_params;
+    op_params.input_offset = -input->params.zero_point;
+    op_params.output_offset = output->params.zero_point;
+    op_params.stride_height = params->stride_height;
+    op_params.stride_width = params->stride_width;
+    op_params.dilation_height_factor = params->dilation_height_factor;
+    op_params.dilation_width_factor = params->dilation_width_factor;
+    op_params.padding_values.height = data->padding.height;
+    op_params.padding_values.width = data->padding.width;
+
+    reference_integer_ops::ConvPerChannel(
+        op_params, data->per_channel_output_multiplier,
+        data->per_channel_output_shift, GetTensorShape(input),
+        GetTensorData<int8>(input), GetTensorShape(filter),
+        GetTensorData<int8>(filter), GetTensorShape(bias),
+        GetTensorData<int32>(bias), GetTensorShape(output),
+        GetTensorData<int8>(output));
+  }
 }
 
 void EvalFloat(TfLiteContext* context, TfLiteNode* node,
