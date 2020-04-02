@@ -8,19 +8,19 @@ which results in faster model inference on iOS devices.
 
 ## Supported iOS versions and processors
 
-* iOS 11 and later. In the older iOS version, Core ML delegate will
+* iOS 12 and later. In the older iOS versions, Core ML delegate will
   automatically fallback to CPU.
 * When running on iPhone Xs and later, it will use Neural Engine for faster
   inference.
 
-## Update code to use core ML delegate
+## Update code to use Core ML delegate
 
 ### Swift
 
 Initialize TensorFlow Lite interpreter with Core ML delegate.
 
 ```swift
-let coreMLDelegate = CoreMLDelegate()
+let coreMlDelegate = CoreMLDelegate()
 let interpreter = try Interpreter(modelPath: modelPath,
                                   delegates: [coreMLDelegate])
 ```
@@ -89,15 +89,15 @@ Following ops are supported by the Core ML delegate.
 
 ## FAQ
 
-* Does CoreML delegate support fallback to CPU if a graph contains unsupported
+* Does Core ML delegate support fallback to CPU if a graph contains unsupported
   ops?
-  * Yes
-* Does CoreML delegate work on iOS Simulator?
+  * Yes.
+* Does Core ML delegate work on iOS Simulator?
   * Yes. The library includes x86 and x86_64 targets so it can run on
     a simulator, but you will not see performance boost over CPU.
-* Does TensorFlow Lite and CoreML delegate support MacOS?
-  * TensorFlow Lite is only tested on iOS but not MacOS.
-* Is custom TF Lite ops supported?
+* Does TensorFlow Lite and Core ML delegate support macOS?
+  * TensorFlow Lite is only tested on iOS but not macOS.
+* Are custom TF Lite ops supported?
   * No, CoreML delegate does not support custom ops and they will fallback to
     CPU.
 
@@ -110,8 +110,8 @@ Following ops are supported by the Core ML delegate.
 /// TensorFlow Lite graph operations.
 ///
 /// - Important: This is an experimental interface that is subject to change.
-public final class CoreMlDelegate: Delegate {
- /// The configuration options for the `CoreMlDelegate`.
+public final class CoreMLDelegate: Delegate {
+ /// The configuration options for the `CoreMLDelegate`.
  public let options: Options
 
  // Conformance to the `Delegate` protocol.
@@ -121,7 +121,7 @@ public final class CoreMlDelegate: Delegate {
  ///
  /// - Parameters:
  ///   - options: Configurations for the delegate. The default is a new instance of
- ///       `CoreMlDelegate.Options` with the default configuration values.
+ ///       `CoreMLDelegate.Options` with the default configuration values.
  public init(options: Options = Options()) {
    self.options = options
    var delegateOptions = TfLiteCoreMlDelegateOptions()
@@ -133,8 +133,8 @@ public final class CoreMlDelegate: Delegate {
  }
 }
 
-extension CoreMlDelegate {
- /// Options for configuring the `CoreMlDelegate`.
+extension CoreMLDelegate {
+ /// Options for configuring the `CoreMLDelegate`.
  public struct Options: Equatable, Hashable {
    /// Creates a new instance with the default values.
    public init() {}
