@@ -41,4 +41,11 @@ REGISTER_OP("RiscConv")
     .SetShapeFn(shape_inference::UnknownShape)
     .Attr("dilations: list(int) = [1, 1, 1, 1]");
 
+REGISTER_OP("RiscMax")
+    .Input("x: T")
+    .Input("y: T")
+    .Output("max: T")
+    .Attr("T: {bfloat16, half, float, double}")
+    .SetShapeFn(shape_inference::UnchangedShape);
+
 }  // namespace tensorflow
