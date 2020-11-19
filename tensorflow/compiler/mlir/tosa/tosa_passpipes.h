@@ -26,10 +26,14 @@ namespace mlir {
 
 namespace tosa {
 
-void CreateTFtoTOSALegalizationPipeline(
+void addPreOptMlirPasses(mlir::OpPassManager& pm);
+
+void addPostOptMlirPasses(mlir::OpPassManager& pm);
+
+void createTFtoTOSALegalizationPipeline(
     OpPassManager& pm, const TOSALegalizationPipelineOptions& opts);
 
-void CreateTFLtoTOSALegalizationPipeline(
+void createTFLtoTOSALegalizationPipeline(
     OpPassManager& pm, const TOSALegalizationPipelineOptions& opts);
 
 }  // namespace tosa
