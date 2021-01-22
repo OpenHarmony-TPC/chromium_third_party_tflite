@@ -17,7 +17,16 @@ limitations under the License.
 
 namespace tensorflow {
 REGISTER3(UnaryOp, CPU, "Erfc", functor::erfc, float, Eigen::half, double);
+
 #if GOOGLE_CUDA || TENSORFLOW_USE_ROCM
-REGISTER3(UnaryOp, GPU, "Erfc", functor::erfc, float, Eigen::half, double);
-#endif  // GOOGLE_CUDA || TENSORFLOW_USE_ROCM
+
+REGISTER2(UnaryOp, GPU, "Erfc", functor::erfc, float, Eigen::half);
+
+#if !defined(MLIR_GENERATED_GPU_KERNELS_ENABLED) || \
+    !defined(MLIR_GENERATED_EXPERIMENTAL_GPU_KERNELS_ENABLED)
+REGISTER(UnaryOp, GPU, "Erfc", functor::erfc, double);
+#endif
+
+#endif
+
 }  // namespace tensorflow
