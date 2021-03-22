@@ -19,16 +19,8 @@ limitations under the License.
 
 namespace tflite {
 
-int ceva_clock_reset = 0;
 int32_t ticks_per_second() { return 100e6; }
 
-int32_t GetCurrentTimeTicks() {
-  if (!ceva_clock_reset) {
-    ceva_clock_reset = 1;
-    reset_clock();
-    start_clock();
-  }
-  return clock();
-}
+int32_t GetCurrentTimeTicks() { return clock(); }
 
 }  // namespace tflite
