@@ -24,9 +24,6 @@ limitations under the License.
 namespace tflite {
 namespace xnnpack {
 
-// Only used for testing
-int8_t QuantizeInt8(float value, int32_t zero_point, double scale);
-
 void DequantizeInt8(const int8_t* packed_s8_data, float* unpacked_fp32_data,
                     const RuntimeShape& tensor_shape,
                     int32_t zero_point, double scale);
