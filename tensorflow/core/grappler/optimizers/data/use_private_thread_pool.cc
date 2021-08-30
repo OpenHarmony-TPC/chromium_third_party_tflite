@@ -41,7 +41,7 @@ Status UsePrivateThreadPool::OptimizeAndCollectStats(Cluster* cluster,
   *output = item.graph;
   MutableGraphView graph(output);
 
-  // If the GrapplerItem is derived from a FunctionDef, we don't optimize it,
+  // If the GrapplerItem is derived from a FunctionDef, we don't optimize it.
   if (graph_utils::IsItemDerivedFromFunctionDef(item, graph))
     return Status::OK();
 
