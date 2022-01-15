@@ -13,18 +13,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ==============================================================================*/
 
-#include "tfrt/host_context/kernel_registry.h"  // from @tf_runtime
+#include "tensorflow/compiler/mlir/tfrt/jit/tf_jitrt_kernels_registration.h"
 
 namespace tensorflow {
-namespace tfrt {
-namespace jit {
-
-void RegisterTfCpuRuntimeKernels(::tfrt::KernelRegistry* registry);
 
 namespace kernels {
-TFRT_STATIC_KERNEL_REGISTRATION(RegisterTfCpuRuntimeKernels);
+TFRT_STATIC_KERNEL_REGISTRATION(RegisterTfJitRuntimeKernels);
 }  // namespace kernels
 
-}  // namespace jit
-}  // namespace tfrt
 }  // namespace tensorflow
