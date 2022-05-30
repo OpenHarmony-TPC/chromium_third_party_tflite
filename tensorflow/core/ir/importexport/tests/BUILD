@@ -7,6 +7,9 @@ package(
     licenses = ["notice"],  # Apache 2.0
 )
 
+# Bundle together all of the test utilities that are used by tests.
+exports_files(["run_lit.sh"])
+
 filegroup(
     name = "test_utilities",
     testonly = True,
