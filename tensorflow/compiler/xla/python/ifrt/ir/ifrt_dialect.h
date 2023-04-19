@@ -17,6 +17,7 @@ limitations under the License.
 #define TENSORFLOW_COMPILER_XLA_PYTHON_IFRT_IR_IFRT_DIALECT_H_
 
 #include "mlir/IR/Dialect.h"  // from @llvm-project
+#include "tensorflow/compiler/xla/python/ifrt/ir/sharding_param.h"
 
 // Generated definitions.
 #include "tensorflow/compiler/xla/python/ifrt/ir/ifrt_dialect.h.inc"  // IWYU pragma: export
