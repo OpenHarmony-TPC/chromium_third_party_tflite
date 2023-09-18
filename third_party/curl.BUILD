@@ -40,10 +40,18 @@ cc_library(
         "lib/asyn.h",
         "lib/asyn-ares.c",
         "lib/base64.c",
+        "lib/bufq.c",
+        "lib/bufq.h",
         "lib/bufref.c",
         "lib/bufref.h",
         "lib/c-hyper.c",
         "lib/c-hyper.h",
+        "lib/cf-h1-proxy.c",
+        "lib/cf-h1-proxy.h",
+        "lib/cf-h2-proxy.c",
+        "lib/cf-h2-proxy.h",
+        "lib/cf-haproxy.c",
+        "lib/cf-haproxy.h",
         "lib/cf-https-connect.c",
         "lib/cf-https-connect.h",
         "lib/cf-socket.c",
@@ -121,6 +129,8 @@ cc_library(
         "lib/doh.h",
         "lib/dynbuf.c",
         "lib/dynbuf.h",
+        "lib/dynhds.c",
+        "lib/dynhds.h",
         "lib/easy.c",
         "lib/easy_lock.h",
         "lib/easygetopt.c",
@@ -147,8 +157,6 @@ cc_library(
         "lib/getinfo.h",
         "lib/gopher.c",
         "lib/gopher.h",
-        "lib/h2h3.c",
-        "lib/h2h3.h",
         "lib/hash.c",
         "lib/hash.h",
         "lib/headers.c",
@@ -164,6 +172,8 @@ cc_library(
         "lib/hsts.h",
         "lib/http.c",
         "lib/http.h",
+        "lib/http1.c",
+        "lib/http1.h",
         "lib/http2.c",
         "lib/http2.h",
         "lib/http_aws_sigv4.c",
@@ -191,6 +201,8 @@ cc_library(
         "lib/ldap.c",
         "lib/llist.c",
         "lib/llist.h",
+        "lib/macos.c",
+        "lib/macos.h",
         "lib/md4.c",
         "lib/md5.c",
         "lib/memdebug.c",
@@ -335,6 +347,7 @@ cc_library(
         "lib/vtls/rustls.h",
         "lib/vtls/schannel.c",
         "lib/vtls/schannel.h",
+        "lib/vtls/schannel_int.h",
         "lib/vtls/schannel_verify.c",
         "lib/vtls/sectransp.h",
         "lib/vtls/vtls.c",
@@ -349,13 +362,13 @@ cc_library(
         "lib/ws.c",
         "lib/ws.h",
     ] + select({
-        "@org_tensorflow//tensorflow/tsl:macos": [
+        "@local_tsl//tsl:macos": [
             "lib/vtls/sectransp.c",
         ],
-        "@org_tensorflow//tensorflow/tsl:ios": [
+        "@local_tsl//tsl:ios": [
             "lib/vtls/sectransp.c",
         ],
-        "@org_tensorflow//tensorflow/tsl:windows": CURL_WIN_SRCS,
+        "@local_tsl//tsl:windows": CURL_WIN_SRCS,
         "//conditions:default": [
         ],
     }),
@@ -374,7 +387,7 @@ cc_library(
         "include/curl/websockets.h",
     ],
     copts = select({
-        "@org_tensorflow//tensorflow/tsl:windows": CURL_WIN_COPTS,
+        "@local_tsl//tsl:windows": CURL_WIN_COPTS,
         "//conditions:default": [
             "-Iexternal/curl/lib",
             "-D_GNU_SOURCE",
@@ -387,10 +400,10 @@ cc_library(
             "-Wno-string-plus-int",
         ],
     }) + select({
-        "@org_tensorflow//tensorflow/tsl:macos": [
+        "@local_tsl//tsl:macos": [
             "-fno-constant-cfstrings",
         ],
-        "@org_tensorflow//tensorflow/tsl:windows": [
+        "@local_tsl//tsl:windows": [
             # See curl.h for discussion of write size and Windows
             "/DCURL_MAX_WRITE_SIZE=16384",
         ],
@@ -401,10 +414,10 @@ cc_library(
     defines = ["CURL_STATICLIB"],
     includes = ["include"],
     linkopts = select({
-        "@org_tensorflow//tensorflow/tsl:android": [
+        "@local_tsl//tsl:android": [
             "-pie",
         ],
-        "@org_tensorflow//tensorflow/tsl:macos": [
+        "@local_tsl//tsl:macos": [
             "-Wl,-framework",
             "-Wl,CoreFoundation",
             "-Wl,-framework",
@@ -412,8 +425,8 @@ cc_library(
             "-Wl,-framework",
             "-Wl,Security",
         ],
-        "@org_tensorflow//tensorflow/tsl:ios": [],
-        "@org_tensorflow//tensorflow/tsl:windows": [
+        "@local_tsl//tsl:ios": [],
+        "@local_tsl//tsl:windows": [
             "-DEFAULTLIB:ws2_32.lib",
             "-DEFAULTLIB:advapi32.lib",
             "-DEFAULTLIB:crypt32.lib",
@@ -427,8 +440,8 @@ cc_library(
     deps = [
         "@zlib",
     ] + select({
-        "@org_tensorflow//tensorflow/tsl:ios": [],
-        "@org_tensorflow//tensorflow/tsl:windows": [],
+        "@local_tsl//tsl:ios": [],
+        "@local_tsl//tsl:windows": [],
         "//conditions:default": [
             "@boringssl//:ssl",
         ],
@@ -534,7 +547,7 @@ cc_binary(
         "src/tool_xattr.h",
     ],
     copts = select({
-        "@org_tensorflow//tensorflow/tsl:windows": CURL_BIN_WIN_COPTS,
+        "@local_tsl//tsl:windows": CURL_BIN_WIN_COPTS,
         "//conditions:default": [
             "-Iexternal/curl/lib",
             "-D_GNU_SOURCE",

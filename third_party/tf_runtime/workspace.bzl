@@ -6,8 +6,8 @@ def repo():
     """Imports TFRT."""
 
     # Attention: tools parse and update these lines.
-    TFRT_COMMIT = "95f84655b1c3757bed8d5c294e0527d7fef0b968"
-    TFRT_SHA256 = "9c7a111c199af1842d8b5a129bbab0918ca6b8b648cbce500afed125cfe40561"
+    TFRT_COMMIT = "4e490cfffb01d39ab89e9df7ce53f1e7e63bc286"
+    TFRT_SHA256 = "990d204fd4831fb648db252558d795801bb89ccd8dc87b9a9dd9dca3d97647bb"
 
     tf_http_archive(
         name = "tf_runtime",
