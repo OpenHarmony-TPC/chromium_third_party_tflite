@@ -67,9 +67,7 @@ cc_library(
     copts = DUCC_COPTS,
     features = ["-use_header_modules"],
     include_prefix = "ducc",
-    # includes = [
-    #     ".",  # Needed for relative paths.
-    # ],
+    licenses = ["notice"],
     visibility = ["//visibility:public"],
     deps = [
         ":fft",
