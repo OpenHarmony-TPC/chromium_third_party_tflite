@@ -12,33 +12,30 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ==============================================================================*/
-
 #include "ducc/google/threading.h"
 
+#include <thread>
 #include <utility>
 
 #include "ducc/src/ducc0/infra/threading.h"
-#include "tsl/platform/cpu_info.h"
-#include "tsl/platform/env.h"
-#include "tsl/platform/threadpool.h"
+#include "unsupported/Eigen/CXX11/ThreadPool"
 
 namespace ducc0 {
+
 namespace google {
+
 namespace {
 
 // Default shared global pool.  It is created on first use.
-thread_pool* GetGlobalThreadPoolSingleton() {
-  static tsl::thread::ThreadPool* tsl_pool =
-      new tsl::thread::ThreadPool(tsl::Env::Default(), "ducc_global_threadpool",
-                                  tsl::port::MaxParallelism());
-  static thread_pool* pool =
-      new EigenThreadPool(*tsl_pool->AsEigenThreadPool());
+EigenThreadPool* GetGlobalThreadPoolSingleton() {
+  static Eigen::ThreadPool* eigen_pool =
+      new Eigen::ThreadPool(std::thread::hardware_concurrency());
+  static EigenThreadPool* pool = new EigenThreadPool(*eigen_pool);
   return pool;
 }
 
-
 // Thread-local active pool for current execution.
-thread_pool*& GetActiveThreadPoolSingleton() {
+ducc0::detail_threading::thread_pool*& GetActiveThreadPoolSingleton() {
   thread_local thread_pool* active_pool = nullptr;
   return active_pool;
 }
@@ -48,6 +45,9 @@ thread_pool*& GetActiveThreadPoolSingleton() {
 
 // Implementations required by ducc0.
 namespace detail_threading {
+
+// Missing variable used by DUCC threading.cc.
+thread_local bool in_parallel_region = false;
 
 thread_pool* set_active_pool(thread_pool* new_pool) {
   return std::exchange(ducc0::google::GetActiveThreadPoolSingleton(), new_pool);
@@ -65,5 +65,4 @@ thread_pool* get_active_pool() {
 }
 
 }  // namespace detail_threading
-
 }  // namespace ducc0
