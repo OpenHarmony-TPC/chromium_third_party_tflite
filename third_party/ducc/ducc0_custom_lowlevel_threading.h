@@ -16,7 +16,7 @@ limitations under the License.
 #ifndef THIRD_PARTY_DUCC_GOOGLE_DUCC0_CUSTOM_LOWLEVEL_THREADING_H_
 #define THIRD_PARTY_DUCC_GOOGLE_DUCC0_CUSTOM_LOWLEVEL_THREADING_H_
 
-#include "tensorflow/tsl/platform/mutex.h"
+#include "tsl/platform/mutex.h"
 
 namespace ducc0 {
 namespace detail_threading {
@@ -27,7 +27,7 @@ using LockGuard = tsl::mutex_lock;
 using CondVar = tsl::condition_variable;
 
 // Missing variable used by DUCC threading.cc.
-static thread_local bool in_parallel_region = false;
+extern thread_local bool in_parallel_region;
 
 }  // namespace detail_threading
 }  // namespace ducc0
