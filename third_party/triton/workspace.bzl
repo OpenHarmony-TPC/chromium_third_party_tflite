@@ -5,9 +5,8 @@ load("//third_party:repo.bzl", "tf_http_archive", "tf_mirror_urls")
 def repo():
     """Imports Triton."""
 
-    TRITON_COMMIT = "cl547802044"
-    TRITON_SHA256 = "08c50c1d2500ac9bcc6f1ac0ce185a277d15e486e916da03c4a1613873d52299"
-
+    TRITON_COMMIT = "cl608559313"
+    TRITON_SHA256 = "d37c0a2921f756cb355dc7ea7e91ea708cef867117edff37106f5a947c5a5a38"
     tf_http_archive(
         name = "triton",
         sha256 = TRITON_SHA256,
@@ -15,11 +14,8 @@ def repo():
         urls = tf_mirror_urls("https://github.com/openxla/triton/archive/{commit}.tar.gz".format(commit = TRITON_COMMIT)),
         # For temporary changes which haven't landed upstream yet.
         patch_file = [
-            "//third_party/triton:cl536931041.patch",
-            "//third_party/triton:cl547802044.patch",
-            "//third_party/triton:cl550499635.patch",
-            "//third_party/triton:cl551490193.patch",
-            "//third_party/triton:cl553072809.patch",
-            "//third_party/triton:cl553418757.patch",
+            "//third_party/triton:cl607293980.patch",  # long standing :(
+            "//third_party/triton:cl610393680.patch",
+            "//third_party/triton:cl610740193.patch",
         ],
     )

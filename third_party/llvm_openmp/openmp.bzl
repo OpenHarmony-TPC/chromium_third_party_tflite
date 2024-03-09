@@ -4,7 +4,7 @@ after the TF 2.4 branch cut has passed.
 """
 
 load(
-    "//tensorflow/tsl/platform:rules_cc.bzl",
+    "@local_tsl//tsl/platform:rules_cc.bzl",
     "cc_binary",
 )
 
@@ -33,9 +33,9 @@ def dict_add(*dictionaries):
 
 def select_os_specific(L, M, W):
     return select({
-        "@org_tensorflow//tensorflow/tsl:linux_x86_64": L,
-        "@org_tensorflow//tensorflow/tsl:macos": M,
-        "@org_tensorflow//tensorflow/tsl:windows": W,
+        "@local_tsl//tsl:linux_x86_64": L,
+        "@local_tsl//tsl:macos": M,
+        "@local_tsl//tsl:windows": W,
         "//conditions:default": L,
     })
 
