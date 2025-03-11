@@ -27,7 +27,6 @@ on:
         - 'yes'
         - 'no'
   pull_request:
-  push:
     branches:
       - main
 
