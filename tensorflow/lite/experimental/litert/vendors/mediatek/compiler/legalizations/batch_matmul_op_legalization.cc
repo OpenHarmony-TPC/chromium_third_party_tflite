@@ -56,8 +56,6 @@ Expected<void> LegalizeBatchMatMulOp(const NeuronAdapterApi& neuron_adapter_api,
     return Error(status, "Failed to get batch matmul adjY");
   }
 
-  LITERT_LOG(LITERT_INFO, "The adjX: %d adjY: %d", tfl_matmul_param_adj_x,
-             tfl_matmul_param_adj_y);
   auto adj_x_operand_index = operand_map.AddScalarBool(tfl_matmul_param_adj_x);
   if (!adj_x_operand_index) {
     return adj_x_operand_index.Error();
@@ -79,12 +77,10 @@ Expected<void> LegalizeBatchMatMulOp(const NeuronAdapterApi& neuron_adapter_api,
     output_indices.push_back(*id);
   }
 
-  if (neuron_adapter_api.api().model_add_operation(
-          model, /*type=*/NEURON_BATCH_MATMUL, input_indices.size(),
-          input_indices.data(), output_indices.size(),
-          output_indices.data()) != NEURON_NO_ERROR) {
+  if (ModelAddOperation(neuron_adapter_api, model, /*type=*/NEURON_BATCH_MATMUL,
+                        input_indices, output_indices) != NEURON_NO_ERROR) {
     return Error(kLiteRtStatusErrorRuntimeFailure,
-                 "Failed to set value of NEURON_BATCH_MATMUL");
+                 "Failed to add NEURON_BATCH_MATMUL op");
   }
 
   return {};
