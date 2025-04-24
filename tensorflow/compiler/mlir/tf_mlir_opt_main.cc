@@ -36,16 +36,6 @@ limitations under the License.
 #include "xla/mlir/framework/transforms/passes.h"
 #include "xla/mlir_hlo/mhlo/transforms/passes.h"
 
-#if defined(TF_TOSA_ENABLED)
-#include "tensorflow/compiler/mlir/tosa/passes.h"
-#else
-namespace mlir {
-namespace tosa {
-void registerOptionalTosaPasses() {}
-}  // namespace tosa
-}  // namespace mlir
-#endif
-
 int main(int argc, char** argv) {
   tensorflow::InitMlir y(&argc, &argv);
 
@@ -70,7 +60,6 @@ int main(int argc, char** argv) {
   tensorflow::RegisterMlProgramPasses();
   mlir::TFTPU::registerRuntimeLoweringPasses();
   mlir::TFDevice::registerSparseCorePasses();
-  mlir::tosa::registerOptionalTosaPasses();
 
   tensorflow::tfrt_compiler::RegisterTPULowerClusterToRuntimeOpsPassPipeline();
   tensorflow::tfrt_compiler::
