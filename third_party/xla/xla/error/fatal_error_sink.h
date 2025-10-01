@@ -16,12 +16,8 @@ limitations under the License.
 #ifndef XLA_ERROR_FATAL_ERROR_SINK_H_
 #define XLA_ERROR_FATAL_ERROR_SINK_H_
 
-#include <iostream>
-
-#include "absl/base/log_severity.h"
 #include "absl/log/log_entry.h"
 #include "absl/log/log_sink.h"
-#include "xla/error/debug_me_context_util.h"
 
 namespace xla::error {
 
@@ -29,22 +25,14 @@ namespace xla::error {
 // XLA-specific debugging context.
 class FatalErrorSink : public absl::LogSink {
  public:
-  void Send(const absl::LogEntry& entry) override {
-    if (entry.log_severity() != absl::LogSeverity::kFatal) {
-      return;
-    }
+  ~FatalErrorSink() override;
 
-    // A LogSink receives two copies of each FATAL message: one without a
-    // stacktrace, and then one with. We only want to inject the context once,
-    // hence we only do it on the first message.
-    if (entry.stacktrace().empty()) {
-      auto debug_me_context = DebugMeContextToErrorMessageString();
-      if (!debug_me_context.empty()) {
-        std::cerr << debug_me_context << std::endl;
-      }
-    }
-  }
+  void Send(const absl::LogEntry& entry) override;
 };
+
+// Adds the FatalErrorSink as an Absl::LogSink.
+// This is thread-safe and idempotent - can be called multiple times.
+void AddFatalErrorSink();
 
 }  // namespace xla::error
 
