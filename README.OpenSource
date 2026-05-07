@@ -1,0 +1,11 @@
+[
+    {
+        "Name": "TensorFlow Lite",
+        "License": "BSD-2-Clause;Apache-2.0",
+        "License File": "LICENSE;LICENSE",
+        "Version Number": "247b0cf254fbbf3d326feed3820ec24503a353a5",
+        "Owner": "huamengzheng@huawei.com",
+        "Upstream URL": "https://chromium.googlesource.com/external/github.com/tensorflow/tensorflow.git@247b0cf254fbbf3d326feed3820ec24503a353a5",
+        "Description": "第三方软件TensorFlow Lite，轻量级机器学习框架"
+    }
+]
