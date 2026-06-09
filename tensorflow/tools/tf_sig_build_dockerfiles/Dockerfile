@@ -1,5 +1,5 @@
 ################################################################################
-FROM ubuntu:22.04@sha256:09506232a8004baa32c47d68f1e5c307d648fdd59f5e7eaa42aaf87914100db3 as builder
+FROM ubuntu:22.04@sha256:4f838adc7181d9039ac795a7d0aba05a9bd9ecd480d294483169c5def983b64d as builder
 ################################################################################
 
 # Install devtoolset build dependencies
